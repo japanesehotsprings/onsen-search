@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>ホテル検索リンクジェネレーター</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f172a;
+      --bg-soft: #111827;
+      --bg-input: #020617;
+      --border: #1f2937;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.1);
+      --accent-strong: rgba(56, 189, 248, 0.2);
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --danger: #f97373;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0, #020617 45%, #000 100%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 640px;
+      background: linear-gradient(to bottom right, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.92));
+      border-radius: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow:
+        0 24px 80px rgba(15, 23, 42, 0.9),
+        0 0 0 1px rgba(15, 23, 42, 0.9);
+      padding: 24px 24px 20px;
+      backdrop-filter: blur(18px);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 15px;
+      background: radial-gradient(circle at 30% 0, #f97316, #fb923c 28%, #22d3ee 38%, #0ea5e9 52%, #1d4ed8 78%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.7),
+        0 18px 45px rgba(56, 189, 248, 0.6);
+    }
+
+    .logo span {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0b1120;
+      text-shadow: 0 0 8px rgba(248, 250, 252, 0.7);
+    }
+
+    .title-block {
+      flex: 1;
+    }
+
+    h1 {
+      font-size: 18px;
+      margin: 0;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1 span.label {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--text-muted);
+      background: radial-gradient(circle at top, rgba(148, 163, 184, 0.18), transparent 70%);
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .input-group {
+      margin: 14px 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    label span.badge {
+      font-size: 10px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.96));
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    input[type="text"]::placeholder {
+      color: #6b7280;
+    }
+
+    input[type="text"]:focus {
+      border-color: rgba(56, 189, 248, 0.9);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.8), 0 0 0 8px rgba(56, 189, 248, 0.12);
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.96));
+    }
+
+    button.primary {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: radial-gradient(circle at top, #38bdf8, #0ea5e9 38%, #0369a1 100%);
+      color: #0f172a;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow:
+        0 12px 32px rgba(56, 189, 248, 0.4),
+        0 0 0 1px rgba(15, 23, 42, 0.6);
+      white-space: nowrap;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease, background 0.12s ease;
+    }
+
+    button.primary span.icon {
+      font-size: 15px;
+    }
+
+    button.primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    button.primary:not(:disabled):hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow:
+        0 14px 34px rgba(56, 189, 248, 0.45),
+        0 0 0 1px rgba(15, 23, 42, 0.8);
+    }
+
+    button.primary:not(:disabled):active {
+      transform: translateY(0);
+      box-shadow:
+        0 8px 20px rgba(56, 189, 248, 0.35),
+        0 0 0 1px rgba(15, 23, 42, 0.8);
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .link-card {
+      position: relative;
+      border-radius: 16px;
+      padding: 10px 11px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.9));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+      overflow: hidden;
+    }
+
+    .link-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, var(--accent-soft), transparent 65%);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .link-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      z-index: 1;
+    }
+
+    .site-name {
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+
+    .badge-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.9);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .link-url {
+      z-index: 1;
+      color: var(--text-muted);
+      font-size: 10px;
+      line-height: 1.4;
+      word-break: break-all;
+    }
+
+    .open-btn {
+      margin-top: 4px;
+      z-index: 1;
+      align-self: flex-start;
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: rgba(15, 23, 42, 0.95);
+      color: #e0f2fe;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .open-btn:hover {
+      background: var(--accent-strong);
+      transform: translateY(-0.5px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.7);
+    }
+
+    .open-btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .status-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      gap: 10px;
+    }
+
+    .status-row span.hotel-name {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .status-row span.warn {
+      color: var(--danger);
+    }
+
+    .status-row a {
+      color: #7dd3fc;
+      text-decoration: none;
+    }
+
+    .status-row a:hover {
+      text-decoration: underline;
+    }
+
+    .footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(75, 85, 99, 0.9);
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      font-size: 10px;
+      cursor: default;
+    }
+
+    @media (max-width: 480px) {
+      .app {
+        padding: 18px 16px 16px;
+        border-radius: 20px;
+      }
+
+      .links-grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 16px;
+      }
+
+      .subtitle {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="logo">
+        <span>♨︎</span>
+      </div>
+      <div class="title-block">
+        <h1>
+          ホテル横断リンク
+          <span class="label">じゃらん / 楽天 / 一休 / Yahoo!</span>
+        </h1>
+      <div class="subtitle">ホテル名を 1 回入力すると、主要 4 サイトの検索結果に一気にアクセスできます。</div>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label for="hotelInput">
+        検索したいホテル名
+        <span class="badge">Enter キーでも実行できます</span>
+      </label>
+      <div class="search-row">
+        <input
+          id="hotelInput"
+          type="text"
+          placeholder="例）星野リゾート 界 箱根"
+          autocomplete="off"
+        />
+        <button id="openAllBtn" class="primary" type="button" disabled>
+          <span class="icon">↗</span>
+          4サイト開く
+        </button>
+      </div>
+      <div style="font-size: 10px; color: #9ca3af; margin-top: 4px;">
+        Chrome をお使いの場合は、アドレスバー右端に表示される「ポップアップがブロックされました」アイコンから
+        「このサイトのポップアップとリダイレクトを常に許可」に設定すると、4 タブ同時オープンが有効になります。
+      </div>
+    </div>
+
+    <div id="linksGrid" class="links-grid" aria-live="polite">
+      <!-- JS でリンクを生成 -->
+    </div>
+
+    <div class="status-row" id="statusRow">
+      <span>ホテル名を入力すると、リンクがここに表示されます。</span>
+      <span>※ ブラウザのポップアップブロックにご注意ください。</span>
+    </div>
+
+    <div class="footer">
+      <div>リンクはすべて新しいタブで開きます。</div>
+      <div class="chips">
+        <span class="chip">じゃらん</span>
+        <span class="chip">楽天トラベル</span>
+        <span class="chip">一休.com</span>
+        <span class="chip">Yahoo!トラベル</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const hotelInput = document.getElementById("hotelInput");
+    const linksGrid = document.getElementById("linksGrid");
+    const statusRow = document.getElementById("statusRow");
+    const openAllBtn = document.getElementById("openAllBtn");
+
+    /**
+     * 各サイトの検索 URL を返す
+     * 実装は「ホテル名で検索結果を開く」シンプルな形です。
+     */
+    function buildSearchUrls(keyword) {
+      const raw = keyword.trim();
+      const encoded = encodeURIComponent(raw);
+
+      // 公式サイト側の文字コードや検索仕様の影響で、直接の内部検索 URL だと
+      // 文字化けや 404 になるケースがあるため、
+      // 各サイトを対象にした「外部検索エンジンでの site: 検索」に切り替えます。
+      // これにより、必ず UTF-8 で安定してホテル名検索ができます。
+      return [
+        {
+          id: "jalan",
+          name: "じゃらん",
+          url: `https://www.google.com/search?q=${encoded}+site:jalan.net`,
+          note: "じゃらん掲載ページをGoogleで横断検索"
+        },
+        {
+          id: "rakuten",
+          name: "楽天トラベル",
+          url: `https://www.google.com/search?q=${encoded}+site:travel.rakuten.co.jp`,
+          note: "楽天トラベル掲載ページをGoogleで横断検索"
+        },
+        {
+          id: "ikyu",
+          name: "一休.com",
+          url: `https://www.google.com/search?q=${encoded}+site:ikyu.com`,
+          note: "一休.com掲載ページをGoogleで横断検索"
+        },
+        {
+          id: "yahoo",
+          name: "Yahoo!トラベル",
+          url: `https://www.google.com/search?q=${encoded}+site:travel.yahoo.co.jp`,
+          note: "Yahoo!トラベル掲載ページをGoogleで横断検索"
+        }
+      ];
+    }
+
+    function renderLinks(keyword) {
+      linksGrid.innerHTML = "";
+
+      const trimmed = keyword.trim();
+      const hasKeyword = trimmed.length > 0;
+
+      openAllBtn.disabled = !hasKeyword;
+
+      if (!hasKeyword) {
+        statusRow.innerHTML = `
+          <span>ホテル名を入力すると、リンクがここに表示されます。</span>
+          <span>※ ブラウザのポップアップブロックにご注意ください。</span>
+        `;
+        return;
+      }
+
+      const urls = buildSearchUrls(trimmed);
+
+      urls.forEach((site) => {
+        const card = document.createElement("div");
+        card.className = "link-card";
+
+        const urlDisplay = site.url.length > 90
+          ? site.url.slice(0, 90) + "..."
+          : site.url;
+
+        card.innerHTML = `
+          <div class="link-header">
+            <div class="site-name">${site.name}</div>
+            <div class="badge-pill">
+              <span>検索</span>
+              <span>↗</span>
+            </div>
+          </div>
+          <div class="link-url">${urlDisplay}</div>
+          <button class="open-btn" type="button" data-url="${site.url}">
+            <span>このサイトを開く</span>
+            <span>↗</span>
+          </button>
+        `;
+
+        linksGrid.appendChild(card);
+      });
+
+      statusRow.innerHTML = `
+        <span>現在のホテル名：<span class="hotel-name">「${escapeHtml(trimmed)}」</span></span>
+        <span class="warn">※ ブラウザの設定で新しいタブがブロックされる場合があります。</span>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // 単一リンクを開く
+    linksGrid.addEventListener("click", (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLElement)) return;
+
+      const btn = target.closest(".open-btn");
+      if (!btn) return;
+
+      const url = btn.getAttribute("data-url");
+      if (!url) return;
+
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    // 4サイトまとめて開く
+    openAllBtn.addEventListener("click", () => {
+      const keyword = hotelInput.value.trim();
+      if (!keyword) return;
+
+      const urls = buildSearchUrls(keyword);
+
+      // ボタンクリックというユーザー操作の中で、
+      // a タグを生成して click() することで、
+      // ブラウザのポップアップブロックに引っかかりにくくする
+      urls.forEach((site) => {
+        const a = document.createElement("a");
+        a.href = site.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        // DOM に追加しなくても大半のブラウザで動作しますが、
+        // より確実にするため一瞬だけ追加してから click します。
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+    });
+
+    // 入力イベント
+    hotelInput.addEventListener("input", (e) => {
+      const value = e.target.value || "";
+      renderLinks(value);
+    });
+
+    // Enter キーで 4 サイト開く
+    hotelInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (!openAllBtn.disabled) {
+          openAllBtn.click();
+        }
+      }
+    });
+
+    // 初期表示
+    renderLinks("");
+  </script>
+</body>
+</html>
+
